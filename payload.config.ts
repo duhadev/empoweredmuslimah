@@ -34,8 +34,11 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
-    // Kept separate from the legacy DATABASE_URL on purpose: Payload's dev mode
-    // pushes schema changes, so it must point at its own database/branch.
+    // Kept separate from the legacy DATABASE_URL on purpose.
+    // Schema changes go through migrations only (`payload migrate:create`, then
+    // `npm run ci` applies them on deploy). Dev-mode push is off because local
+    // dev shares the production database.
+    push: false,
     pool: {
       connectionString: process.env.PAYLOAD_DATABASE_URL || '',
     },

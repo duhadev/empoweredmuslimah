@@ -154,7 +154,8 @@ Fonts are loaded via `next/font/google` in `app/(frontend)/layout.tsx` (Alike, S
 
 All site copy, images and signups live in Payload. Admin UI at `/admin`.
 
-- `payload.config.ts` — root config. Postgres via **`PAYLOAD_DATABASE_URL`** (deliberately not `DATABASE_URL`: Payload's dev mode pushes schema to whatever it points at, so it must be its own Neon branch/DB, never the legacy one).
+- `payload.config.ts` — root config. Postgres via **`PAYLOAD_DATABASE_URL`** = Neon database `emma_payload` (separate from the legacy `neondb` that `DATABASE_URL` points at). Local dev, preview and production all share it, so dev-mode schema push is OFF (`push: false`): change schema with `npx payload migrate:create <name>`, commit the file in `migrations/`, and deploys apply it — `vercel.json` sets the build command to `npm run ci` (`payload migrate && next build`).
+- Vercel env (Production + Preview for `payload-migration`): `PAYLOAD_SECRET`, `PAYLOAD_DATABASE_URL`, `BLOB_READ_WRITE_TOKEN` (Blob store `emma-media`). Never run `npm run seed` against it — it overwrites the edited globals.
 - `globals/HomePage.ts` — hero, "What We Do", **programs** array (each = one full-width section + nav/footer link; order in admin = order on page), email signup copy.
 - `globals/SiteSettings.ts` — title/description, footer tagline, Instagram, Donorbox embed URL, donate labels.
 - `collections/` — `users` (admin login), `media` (uploads; Vercel Blob in prod when `BLOB_READ_WRITE_TOKEN` is set, `./media` locally), `subscribers` (table `cms_subscribers`, so it never collides with the legacy `subscribers` table).
