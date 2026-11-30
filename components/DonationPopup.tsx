@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 
 interface DonationPopupProps {
+  embedUrl: string;
+  heading: string;
   onClose: () => void;
 }
 
-export default function DonationPopup({ onClose }: DonationPopupProps) {
+export default function DonationPopup({ embedUrl, heading, onClose }: DonationPopupProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [iframeHeight, setIframeHeight] = useState(600);
 
@@ -52,14 +54,14 @@ export default function DonationPopup({ onClose }: DonationPopupProps) {
         >
           ×
         </button>
-        <h2 className="font-heading text-center mb-8 text-dark">Support the Mission</h2>
+        <h2 className="font-heading text-center mb-8 text-dark">{heading}</h2>
         {isLoading && (
           <div className="flex items-center justify-center min-h-[300px] p-16 text-center text-text-light font-subheading">
             Loading...
           </div>
         )}
         <iframe
-          src="https://donorbox.org/embed/empowering-muslim-women-2?default_interval=o&enable_auto_scroll=true"
+          src={embedUrl}
           name="donorbox"
           style={{
             width: '100%',

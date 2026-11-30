@@ -15,7 +15,13 @@ function formatPhoneNumber(value: string): string {
 
 const inputClass = 'w-full px-4 py-3.5 font-body text-base text-text bg-white border border-highlight rounded-lg focus:outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/20 placeholder:text-text-light';
 
-export default function EmailCTA() {
+interface EmailCTAProps {
+  heading: string;
+  text: string;
+  successMessage: string;
+}
+
+export default function EmailCTA({ heading, text, successMessage }: EmailCTAProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -57,7 +63,7 @@ export default function EmailCTA() {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage('JazakAllahu Khairan! You have been subscribed.');
+        setMessage(successMessage);
         setMessageType('success');
         setName('');
         setEmail('');
@@ -81,10 +87,8 @@ export default function EmailCTA() {
   return (
     <section id="email-signup" className="py-24 px-8 text-center bg-contrast">
       <div className="max-w-[600px] mx-auto">
-        <h2 className="text-white mb-2">Stay Updated on Our Events</h2>
-        <p className="text-white/90 mb-8">
-          Join our community and be the first to know about upcoming retreats, events, and adventures.
-        </p>
+        <h2 className="text-white mb-2">{heading}</h2>
+        <p className="text-white/90 mb-8">{text}</p>
 
         <form onSubmit={handleSubmit}>
           {/* Honeypot field - hidden from users, catches bots */}

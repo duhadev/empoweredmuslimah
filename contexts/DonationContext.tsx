@@ -9,13 +9,19 @@ interface DonationContextType {
 
 const DonationContext = createContext<DonationContextType | null>(null);
 
-export function DonationProvider({ children }: { children: ReactNode }) {
+interface DonationProviderProps {
+  children: ReactNode;
+  embedUrl: string;
+  heading: string;
+}
+
+export function DonationProvider({ children, embedUrl, heading }: DonationProviderProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <DonationContext.Provider value={{ openDonationPopup: () => setIsOpen(true) }}>
       {children}
-      {isOpen && <DonationPopup onClose={() => setIsOpen(false)} />}
+      {isOpen && <DonationPopup embedUrl={embedUrl} heading={heading} onClose={() => setIsOpen(false)} />}
     </DonationContext.Provider>
   );
 }
