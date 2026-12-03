@@ -65,12 +65,50 @@ export const HomePage: GlobalConfig = {
                   ],
                 },
                 {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'slug',
+                      type: 'text',
+                      admin: {
+                        description:
+                          'Program page URL: /programs/<slug>. Also the Events filter. Defaults to the anchor.',
+                      },
+                      hooks: {
+                        beforeValidate: [
+                          ({ value, siblingData }) => value || (siblingData as { anchor?: string })?.anchor,
+                        ],
+                      },
+                      validate: (value: string | null | undefined) =>
+                        !value || /^[a-z0-9-]+$/.test(value) || 'Lowercase letters, numbers and dashes only',
+                    },
+                    {
+                      name: 'registrationLabel',
+                      type: 'text',
+                      admin: {
+                        description: 'Button on the program page, e.g. "Retreat Registration". Opens Events filtered to this program.',
+                      },
+                    },
+                  ],
+                },
+                {
                   name: 'eyebrow',
                   type: 'text',
-                  admin: { description: 'Optional small caps line under the heading.' },
+                  admin: { description: 'Optional small caps line above the heading.' },
                 },
                 { name: 'body', type: 'richText', required: true },
                 { name: 'image', type: 'upload', relationTo: 'media', required: true },
+                {
+                  name: 'collageImages',
+                  type: 'upload',
+                  relationTo: 'media',
+                  hasMany: true,
+                  maxRows: 2,
+                  admin: {
+                    description:
+                      'Up to two more photos for the home page "What We Do" collage. Empty slots show a grey placeholder.',
+                  },
+                },
                 {
                   type: 'row',
                   fields: [
@@ -99,7 +137,7 @@ export const HomePage: GlobalConfig = {
                       name: 'ctaLabel',
                       type: 'text',
                       required: true,
-                      admin: { description: 'Button that scrolls to the email signup.' },
+                      admin: { description: 'Legacy (old one-page site). Not shown on the redesigned site.' },
                     },
                   ],
                 },

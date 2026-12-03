@@ -70,6 +70,8 @@ export interface Config {
     users: User;
     media: Media;
     subscribers: Subscriber;
+    events: Event;
+    'team-members': TeamMember;
     exports: Export;
     imports: Import;
     'payload-kv': PayloadKv;
@@ -83,6 +85,8 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -97,10 +101,16 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'home-page': HomePage;
+    'about-page': AboutPage;
+    faq: Faq;
+    support: Support;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    faq: FaqSelect<false> | FaqSelect<true>;
+    support: SupportSelect<false> | SupportSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
@@ -202,6 +212,128 @@ export interface Subscriber {
   phone?: string | null;
   ipAddress?: string | null;
   userAgent?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Events show on the site while their status is Open and their end date (or start date) has not passed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  /**
+   * URL: /events/<slug>. Lowercase letters, numbers and dashes.
+   */
+  slug: string;
+  programType: 'retreats' | 'seminars' | 'adventures' | 'community';
+  /**
+   * Small caps line, e.g. "EMMA National Retreat".
+   */
+  eyebrow?: string | null;
+  /**
+   * Shown under the title, e.g. "Palm Springs 2027".
+   */
+  subtitle?: string | null;
+  /**
+   * One or two sentences for the event cards and the top of the event page.
+   */
+  summary?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  image?: (number | null) | Media;
+  startDate: string;
+  /**
+   * Leave empty for a one-day event.
+   */
+  endDate?: string | null;
+  /**
+   * How the date reads on the site, e.g. "January 21–25, 2027". Empty = built from the dates.
+   */
+  timeText?: string | null;
+  /**
+   * Short place for cards, e.g. "Palm Springs, California".
+   */
+  location?: string | null;
+  /**
+   * Full address for the event page (optional).
+   */
+  address?: string | null;
+  speaker?: string | null;
+  /**
+   * e.g. "$1,785 per person"
+   */
+  priceText?: string | null;
+  /**
+   * e.g. "Only 11 spots available." Leave empty to hide.
+   */
+  spotsText?: string | null;
+  /**
+   * Label / value rows on the event page, e.g. Stay → Shared accommodations.
+   */
+  details?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * "Who it's for" box on the event page (optional).
+   */
+  audience?: string | null;
+  /**
+   * Small print under the details, e.g. a second registration requirement.
+   */
+  note?: string | null;
+  /**
+   * Donorbox (or other) registration link. Empty = "Registration opening soon".
+   */
+  registerUrl?: string | null;
+  registerLabel?: string | null;
+  status: 'open' | 'closed';
+  /**
+   * Shown large at the top of the events list.
+   */
+  featured?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * People on the About page. Lower order shows first within each group.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members".
+ */
+export interface TeamMember {
+  id: number;
+  name: string;
+  role: string;
+  group: 'board' | 'team' | 'volunteers';
+  order: number;
+  /**
+   * Optional. Members without a bio show name and role only.
+   */
+  bio?: string | null;
+  /**
+   * Optional. A grey "Photo" placeholder shows until one is uploaded.
+   */
+  photo?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -406,6 +538,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'subscribers';
         value: number | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'team-members';
+        value: number | TeamMember;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -502,6 +642,57 @@ export interface SubscribersSelect<T extends boolean = true> {
   phone?: T;
   ipAddress?: T;
   userAgent?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  programType?: T;
+  eyebrow?: T;
+  subtitle?: T;
+  summary?: T;
+  body?: T;
+  image?: T;
+  startDate?: T;
+  endDate?: T;
+  timeText?: T;
+  location?: T;
+  address?: T;
+  speaker?: T;
+  priceText?: T;
+  spotsText?: T;
+  details?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  audience?: T;
+  note?: T;
+  registerUrl?: T;
+  registerLabel?: T;
+  status?: T;
+  featured?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-members_select".
+ */
+export interface TeamMembersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  group?: T;
+  order?: T;
+  bio?: T;
+  photo?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -665,7 +856,15 @@ export interface HomePage {
          */
         anchor: string;
         /**
-         * Optional small caps line under the heading.
+         * Program page URL: /programs/<slug>. Also the Events filter. Defaults to the anchor.
+         */
+        slug?: string | null;
+        /**
+         * Button on the program page, e.g. "Retreat Registration". Opens Events filtered to this program.
+         */
+        registrationLabel?: string | null;
+        /**
+         * Optional small caps line above the heading.
          */
         eyebrow?: string | null;
         body: {
@@ -684,10 +883,14 @@ export interface HomePage {
           [k: string]: unknown;
         };
         image: number | Media;
+        /**
+         * Up to two more photos for the home page "What We Do" collage. Empty slots show a grey placeholder.
+         */
+        collageImages?: (number | Media)[] | null;
         imageSide: 'left' | 'right';
         background: 'white' | 'bg' | 'highlight';
         /**
-         * Button that scrolls to the email signup.
+         * Legacy (old one-page site). Not shown on the redesigned site.
          */
         ctaLabel: string;
         id?: string | null;
@@ -698,6 +901,89 @@ export interface HomePage {
     text: string;
     successMessage: string;
   };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Intro at the top of /about. The people are managed in Team Members.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page".
+ */
+export interface AboutPage {
+  id: number;
+  eyebrow?: string | null;
+  heading: string;
+  intro: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq".
+ */
+export interface Faq {
+  id: number;
+  /**
+   * Order here is order on the page. "[EIN]" in an answer is replaced by the EIN from Support.
+   */
+  items?:
+    | {
+        question: string;
+        answer: {
+          root: {
+            type: string;
+            children: {
+              type: any;
+              version: number;
+              [k: string]: unknown;
+            }[];
+            direction: ('ltr' | 'rtl') | null;
+            format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+            indent: number;
+            version: number;
+          };
+          [k: string]: unknown;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "support".
+ */
+export interface Support {
+  id: number;
+  /**
+   * Where the Donate buttons go (Donorbox or LaunchGood page).
+   */
+  donateUrl?: string | null;
+  /**
+   * Shown on the Donate page and the Support EMMA band.
+   */
+  donateLead?: string | null;
+  /**
+   * Shown in the footer, on the Donate page and in the FAQ.
+   */
+  ein?: string | null;
+  /**
+   * LaunchGood volunteer form. Empty = "Volunteer form opening soon".
+   */
+  volunteerUrl?: string | null;
+  volunteerLead?: string | null;
+  stayConnectedLead?: string | null;
+  /**
+   * WhatsApp group invite. Kept private: visitors only see it after an invisible bot check.
+   */
+  whatsappInviteUrl?: string | null;
+  /**
+   * e.g. @emma.foundation
+   */
+  instagramHandle?: string | null;
+  instagramUrl?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -748,9 +1034,12 @@ export interface HomePageSelect<T extends boolean = true> {
         heading?: T;
         navLabel?: T;
         anchor?: T;
+        slug?: T;
+        registrationLabel?: T;
         eyebrow?: T;
         body?: T;
         image?: T;
+        collageImages?: T;
         imageSide?: T;
         background?: T;
         ctaLabel?: T;
@@ -763,6 +1052,52 @@ export interface HomePageSelect<T extends boolean = true> {
         text?: T;
         successMessage?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about-page_select".
+ */
+export interface AboutPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  heading?: T;
+  intro?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "faq_select".
+ */
+export interface FaqSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        question?: T;
+        answer?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "support_select".
+ */
+export interface SupportSelect<T extends boolean = true> {
+  donateUrl?: T;
+  donateLead?: T;
+  ein?: T;
+  volunteerUrl?: T;
+  volunteerLead?: T;
+  stayConnectedLead?: T;
+  whatsappInviteUrl?: T;
+  instagramHandle?: T;
+  instagramUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -802,7 +1137,7 @@ export interface TaskCreateCollectionExport {
     id: string;
     name: string;
     batchSize?: number | null;
-    collectionSlug: 'users' | 'media' | 'subscribers' | 'exports' | 'imports';
+    collectionSlug: 'users' | 'media' | 'subscribers' | 'events' | 'team-members' | 'exports' | 'imports';
     drafts?: ('yes' | 'no') | null;
     exportCollection: string;
     fields?: string[] | null;

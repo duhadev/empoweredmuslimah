@@ -7,11 +7,16 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Events } from './collections/Events'
 import { Media } from './collections/Media'
 import { Subscribers } from './collections/Subscribers'
+import { TeamMembers } from './collections/TeamMembers'
 import { Users } from './collections/Users'
+import { AboutPage } from './globals/AboutPage'
+import { Faq } from './globals/Faq'
 import { HomePage } from './globals/HomePage'
 import { SiteSettings } from './globals/SiteSettings'
+import { Support } from './globals/Support'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -26,8 +31,8 @@ export default buildConfig({
       titleSuffix: ' | EMMA Foundation',
     },
   },
-  collections: [Users, Media, Subscribers],
-  globals: [HomePage, SiteSettings],
+  collections: [Users, Media, Subscribers, Events, TeamMembers],
+  globals: [HomePage, AboutPage, Faq, Support, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
