@@ -171,6 +171,37 @@ All site copy, images and signups live in Payload. Admin UI at `/admin`.
 
 ---
 
+## Motion
+
+Port of the Abu Oud motion system. **Source spec: `AbuOud/docs/motion.md`** (spec of record; read it before adding motion). Principles carried over unchanged: motion *settles*, never performs; reveal groups, never words; entrances 520–900 ms, input 90–220 ms, exits ≈0.6×; nothing bounces; transform/opacity only (paint-only colours on hover); no animation library.
+
+**Files**
+- `app/(frontend)/motion.css` — the ONE motion stylesheet: tokens (`--dur-*`, `--ease-*` incl. the `linear()` spring with `--ease-out` fallback, `--reveal-y`, `--settle-*`, `--stagger-step` 50 ms / `--stagger-max` 8, `--reveal-margin` −10 %), reduced-motion zeroing (only `--dur-fast`/`--dur-fade` kept), reveal pre/run/done states, openers, parallax, view transitions, anchor glide, and the component motion (buttons, links, menus, accordions, filters, hover zoom, spinner). `globals.css` holds no transitions or keyframes any more — use tokens, never literal ms/cubic-bezier.
+- `lib/motion-head.ts` — `MOTION_HEAD`, the inline `<head>` script (layout.tsx) that sets the root classes before first paint, and `emOpen(i, type)` (opener props).
+- `lib/motion.ts` — the runtime (≈7.7 KB minified / 3.6 KB gzip, includes the gentle settle). Exposed as `window.EmMotion` for the console. API: `scan`, `reveal`, `stagger`, `swap`, `enter`, `bump`, `collapse`, `delayed` (`later`), `reduced`, `enabled`, `report`.
+- `app/(frontend)/template.tsx` — starts the runtime after hydration and wraps every page in React `<ViewTransition>` keyed by pathname (page transitions).
+
+**Root classes** (head script): `em-motion` only when JS runs, no `?em_motion=0`, no reduced motion; `em-motion-rm` under reduced motion; `em-motion-debug`; `em-hdr` once per session (header entrance). Content is pre-hidden ONLY under `html.em-motion`; no JS / error / RM → everything visible. Failsafe: if the runtime has not started 5 s after the head script, `em-motion` is removed.
+
+**Attributes** (`data-em-*`, the spec's `data-ao-*`): `data-em-reveal` = `fade-up` (default) | `fade` | `scale` | `clip` | `rule` | `settle` | `media` | `none`; `data-em-stagger` = `fade-up` | `fade` | `scale` | `deep` (direct children); `data-em-reveal-delay="150"`; `data-em-media` (lazy img inside also scale-settles); `data-em-parallax` = `soft` | `deep` (CSS view timeline; wrap a layer with its own animation in `.em-parallax-layer`); `data-em-loop`; `data-em-motion="off"` (footer); `data-em-msg="off"`, `data-em-img-skip`; `data-em-initial` on initially-open `<details>`; `data-em-list` (Events list, dims while filtering). **EMMA addition: `data-em-open`** = `settle` | `fade` | `media` with `--em-o` index (use `emOpen(i, type)`), a CSS-only first-viewport choreography. Never author the runtime's `data-em-t` / `-in` / `-img` / `-fx` / `-paused`. Lazy `img[loading=lazy]` in `#main` fade in automatically; `role=alert|status` play the message entrance automatically.
+
+**Rules**: the first viewport (hero, page headers, likely LCP images, primary CTAs) uses `data-em-open` and is never opacity-hidden (`settle`/`media` only; `fade` only for sprigs/eyebrows). CMS rich text bodies never animate. Max 2 `clip` per viewport (only the home Support band arch uses it). Draw only hairlines the design already has (`<hr class="emma-hairline" data-em-reveal="rule">` replaced the borders on the programs list and team lists). A DOM swap that adds reveal targets is picked up by the MutationObserver; call `stagger()`/`reveal()` explicitly when the swap should not replay a full entrance (see `WhatWeDo.tsx`, `EventsFilter.tsx`).
+
+**Debug / kill switch**: `?em_motion=0` → no motion classes, everything static (use for before/after perf). `?em_motion_debug=1` (tab; `=0` clears) or `localStorage.emMotionDebug='1'` → console log + outlines; `EmMotion.report()` tables every target. Reduced motion: DevTools › Rendering › prefers-reduced-motion.
+
+**What moves where**: header entrance once per session; dropdowns/mobile sheet op+ty −8 → 0 300 eo, rows 30 ms stagger from 80 ms, close 200 ease-in (`display` allow-discrete), RM opacity only. Home hero: CSS openers (eyebrow fade, H1/lede/CTA settle, arch photo settles from 1.04 + soft parallax, sprig fades). What We Do: eyebrow → statement → primary hairline draws → rows fade stagger; collage `media`; switching program re-keys the photos and plays `swap()`. Events: featured card fade-up (on `/events` it is the lead: settle + eager photo), rows fade-up stagger, filter pills colour + press, list dims while fetching and re-staggers. Team/FAQ: hairline draws, rows fade 50 ms; `<details>` open via `::details-content` height (where supported) + answer op/ty 6 px, icon rotate 220; FAQ questions are first-viewport so they settle. Support band: arch window clip wipe + photo settle, copy +150. Donate/Volunteer/Program/About/Event headers: settle openers, arch/photo `media`. Stay Connected: busy button (spinner after 150 ms, ≥ 400 ms), revealed invite = message entrance. Footer: `data-em-motion="off"`. Gentle settle (home + about): once scrolling stops, a band within 60 px of the viewport top glides flush, one-way, never while input is held or text is selected, off under RM/kill switch. Hover zoom 1.03 only on the featured event card, while one of its links is hovered/focused.
+
+**Deviations from the AbuOud spec (and why)**
+- Runtime starts after hydration (from `template.tsx`), not inline in `<head>`: writing `data-em-*` attributes onto server-rendered elements before React hydrates triggers hydration-mismatch errors. Consequence: first-viewport choreography is CSS-only (`data-em-open`), which also means it never waits for JS.
+- Page transitions use React `<ViewTransition>` (vendored canary React in Next 16) for client navigations — old page out 160 ease-in, new page in 320 eo after 90 ms, root (header/footer) holds then crossfades. `@view-transition { navigation: auto }` covers full-document loads. Same-pathname changes (`?type=` filter) don't transition.
+- The header is not sticky, so `--em-header-h` is 0 and `scroll-padding-top` is 0; next.js gets `data-scroll-behavior="smooth"` so route changes scroll instantly.
+- Dropped Shopify-only parts: theme editor, section events, legacy grids, rail sibling batching, skeletons, product card/cart/PDP motion.
+- Motion CSS is ≈11.8 KB minified (spec budget 7 KB) because it also carries component motion that lived in each Liquid section in Abu Oud; the shared reveal/opener/VT core alone is ≈7.2 KB.
+- The `(frontend)/not-found.tsx` 404 (unknown program/event slug) is rendered by Next through its error shell, where the head script does not run — so that page is static (correct, nothing hidden). In dev only, React logs "Encountered a script tag…" on it. Unmatched URLs still get Next's default 404 (no EMMA layout).
+- Tailwind's default `--ease-in/-out/-in-out` theme variables are overridden by the motion tokens (no `ease-*` utilities are used).
+
+---
+
 ## Page Structure
 
 ### Home (`app/(frontend)/page.tsx`)
