@@ -10,6 +10,7 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
+    "seed:redesign": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-redesign.ts",
     "import:subscribers": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import-subscribers.ts",
     "ci": "payload migrate && next build"
   },
@@ -23,6 +24,7 @@
     "@tailwindcss/postcss": "^4.2.1",
     "@vercel/analytics": "^2.0.0",
     "@vercel/speed-insights": "^2.0.0",
+    "botid": "^1.5.14",
     "cross-env": "^7.0.3",
     "graphql": "^16.15.0",
     "next": "^16.4.6",
