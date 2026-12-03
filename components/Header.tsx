@@ -20,6 +20,15 @@ export default function Header({ items }: { items: NavItem[] }) {
   const [sheetOpen, setSheetOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
+  // Desktop mouse hover opens a dropdown; a short grace period lets the
+  // pointer travel from the trigger into the menu without it closing.
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const hoverOpened = useRef<string | null>(null)
+  const clearHoverTimer = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    hoverTimer.current = null
+  }
+  useEffect(() => clearHoverTimer, [])
 
   // Close everything on navigation.
   useEffect(() => {
@@ -71,6 +80,20 @@ export default function Header({ items }: { items: NavItem[] }) {
                 <li
                   key={item.id}
                   className={`emma-nav__item${openMenu === item.id ? ' is-open' : ''}`}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return
+                    clearHoverTimer()
+                    if (openMenu !== item.id) hoverOpened.current = item.id
+                    setOpenMenu(item.id)
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType !== 'mouse') return
+                    clearHoverTimer()
+                    hoverTimer.current = setTimeout(() => {
+                      hoverOpened.current = null
+                      setOpenMenu((m) => (m === item.id ? null : m))
+                    }, 180)
+                  }}
                   onBlur={(e) => {
                     // Close when focus leaves the trigger + menu entirely.
                     if (!e.currentTarget.contains(e.relatedTarget as Node)) {
@@ -83,7 +106,15 @@ export default function Header({ items }: { items: NavItem[] }) {
                     className={`emma-nav__link${item.children.some((c) => isCurrent(pathname, c.href)) ? ' is-current' : ''}`}
                     aria-expanded={openMenu === item.id}
                     aria-controls={`menu-${item.id}`}
-                    onClick={() => setOpenMenu((m) => (m === item.id ? null : item.id))}
+                    onClick={() => {
+                      // A click right after hover-open keeps the menu open
+                      // instead of toggling it shut under the pointer.
+                      if (hoverOpened.current === item.id) {
+                        hoverOpened.current = null
+                        return
+                      }
+                      setOpenMenu((m) => (m === item.id ? null : item.id))
+                    }}
                   >
                     {item.label} <ChevronIcon />
                   </button>
