@@ -1,0 +1,243 @@
+/*
+ * EMMA motion system: a port of the Abu Oud motion spec (AbuOud/docs/motion.md, "spec of record").
+ * Settling, not performing. Everything here is the ONE place for motion tokens, reveal states and
+ * shared component motion. Runtime: lib/motion.ts (started from app/(frontend)/template.tsx);
+ * root classes: inline head script in app/(frontend)/layout.tsx. See "Motion" in CLAUDE.md.
+ *
+ * Content is pre-hidden ONLY under html.em-motion (JS running, motion on, no reduced motion).
+ */
+
+:root {
+  --dur-instant: 90ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-mid: 300ms;
+  --dur-slow: 520ms;
+  --dur-slower: 900ms;
+  --dur-fade: 160ms;
+  --dur-page: 220ms;
+  --dur-page-in: 320ms;
+  --dur-press: var(--dur-instant);
+  --dur-hover: var(--dur-base);
+  --dur-reveal: var(--dur-slow);
+  --ease-standard: cubic-bezier(.4, 0, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: var(--ease-out);
+  --reveal-y: 14px;
+  --settle-y: 6px;
+  --reveal-scale: .985;
+  --settle-scale: 1.04;
+  --hover-zoom: 1.03;
+  --nudge-x: 3px;
+  --stagger-step: 50ms;
+  --stagger-max: 8;
+  --loading-delay: 150ms;
+  --loading-min: 400ms;
+  --reveal-margin: -10%;
+  /* internal */
+  --em-px: .04;
+  --em-header-h: 0px; /* the header is not sticky; in-page anchors need no offset */
+  --em-row-step: 30ms; /* menu rows (§4.13) */
+  --em-row-start: 80ms;
+}
+@media (max-width: 767px) {
+  :root { --reveal-y: 10px; --em-px: .02; }
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.094, 0.281, 0.474, 0.639, 0.765, 0.854, 0.914, 0.953, 0.976, 0.99, 0.997, 1, 1.001, 1.002, 1.002, 1.001, 1.001, 1.001, 1, 1, 1, 1, 1, 1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms; --dur-base: 0ms; --dur-mid: 0ms; --dur-slow: 0ms; --dur-slower: 0ms;
+    --reveal-y: 0px; --settle-y: 0px; --settle-scale: 1; --hover-zoom: 1; --nudge-x: 0px;
+    --em-row-step: 0ms; --em-row-start: 0ms;
+  }
+}
+
+/* ---------- Keyframes (from-only on the individual translate/scale properties, so they compose) ---------- */
+@keyframes em-r-fade { from { opacity: 0; } }
+@keyframes em-r-rise { from { translate: 0 var(--reveal-y); } }
+@keyframes em-r-scale { from { scale: var(--reveal-scale); } }
+@keyframes em-r-settle { from { translate: 0 var(--settle-y); } }
+@keyframes em-r-rule { from { scale: 0 1; } }
+@keyframes em-r-clip { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes em-r-zoom { from { scale: var(--settle-scale); } }
+@keyframes em-msg-in { from { opacity: 0; translate: 0 -4px; } }
+@keyframes em-swap-in { from { opacity: .2; translate: 0 3px; } }
+@keyframes em-bump { 40% { scale: 1.18; } }
+@keyframes em-drop-in { from { opacity: 0; translate: 0 -8px; } }
+@keyframes em-px { from { translate: 0 calc(var(--em-px) * -100%); } to { translate: 0 calc(var(--em-px) * 100%); } }
+@keyframes em-spin { to { rotate: 1turn; } }
+
+/* ---------- Reveal state machine (§3.2) ---------- */
+html.em-motion :is([data-em-reveal], [data-em-stagger]:not([data-em-stagger=deep]) > *, [data-em-t]):not([data-em-in], [data-em-reveal=settle], [data-em-reveal=rule], [data-em-reveal=clip], [data-em-reveal=media], [data-em-reveal=none], [aria-hidden=true], [data-em-motion=off] *) { opacity: 0; }
+html.em-motion [data-em-reveal=settle]:not([data-em-in], [data-em-motion=off] *) { translate: 0 var(--settle-y); }
+html.em-motion [data-em-reveal=rule]:not([data-em-in], [data-em-motion=off] *) { scale: 0 1; }
+html.em-motion [data-em-reveal=clip]:not([data-em-in], [data-em-motion=off] *) { clip-path: inset(100% 0 0 0); }
+html.em-motion [data-em-reveal=media]:not([data-em-in], [data-em-motion=off] *) img { scale: var(--settle-scale); }
+html.em-motion img[data-em-img=wait] { opacity: 0; }
+[data-em-reveal=rule] { transform-origin: 0 50%; }
+[data-em-reveal=rule]:dir(rtl) { transform-origin: 100% 50%; }
+
+[data-em-in=run] { --em-d: calc(var(--em-i, 0) * var(--stagger-step) + var(--em-delay, 0ms)); will-change: opacity, translate, scale; }
+[data-em-in=run][data-em-t=fade] { animation: em-r-fade var(--dur-slow) var(--ease-out) var(--em-d) both; }
+[data-em-in=run][data-em-t=fade-up] { animation: em-r-fade var(--dur-slow) var(--ease-out) var(--em-d) both, em-r-rise var(--dur-slower) var(--ease-spring) var(--em-d) both; }
+[data-em-in=run][data-em-t=scale] { animation: em-r-fade var(--dur-slow) var(--ease-out) var(--em-d) both, em-r-scale var(--dur-slower) var(--ease-spring) var(--em-d) both; }
+[data-em-in=run][data-em-t=settle] { animation: em-r-settle var(--dur-slower) var(--ease-spring) var(--em-d) both; }
+[data-em-in=run][data-em-t=rule] { animation: em-r-rule var(--dur-slower) var(--ease-in-out) var(--em-d) both; }
+[data-em-in=run][data-em-t=clip] { animation: em-r-clip var(--dur-slower) var(--ease-in-out) var(--em-d) both; }
+[data-em-in=run][data-em-t=media] img { animation: em-r-zoom var(--dur-slower) var(--ease-spring) var(--em-d) both; }
+img[data-em-img=run] { animation: em-r-fade var(--dur-slow) var(--ease-out) var(--em-d, 0ms) both; }
+:is([data-em-media], [data-em-t=media]) img[data-em-img=run] { animation: em-r-fade var(--dur-slow) var(--ease-out) var(--em-d, 0ms) both, em-r-zoom var(--dur-slower) var(--ease-spring) var(--em-d, 0ms) both; }
+
+/* One-shot effects */
+[data-em-fx=swap] { animation: em-swap-in var(--dur-base) var(--ease-out); }
+[data-em-fx=bump] { animation: em-bump var(--dur-slow) var(--ease-spring); }
+:is(html.em-motion #main :is([role=alert], [role=status]), [data-em-fx=enter]):not([hidden], [data-em-msg=off], :empty) { animation: em-msg-in var(--dur-base) var(--ease-out); }
+html.em-motion-rm #main :is([role=alert], [role=status]):not([hidden], [data-em-msg=off], :empty) { animation: em-r-fade var(--dur-fade) linear; }
+:is([data-em-paused], [data-em-paused] *), :is([data-em-paused], [data-em-paused] *)::before, :is([data-em-paused], [data-em-paused] *)::after { animation-play-state: paused !important; }
+
+html.em-motion-debug [data-em-t]:not([data-em-in]) { outline: 1px dashed var(--primary); }
+html.em-motion-debug [data-em-in] { outline: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); }
+
+/* ---------- Openers (EMMA addition, §4.1/§4.2): first-viewport choreography in pure CSS ----------
+ * The runtime starts only after React hydration (see CLAUDE.md "Motion"), so first-viewport content
+ * plays from CSS at first paint instead. Values: settle (default; transform only, never hidden) |
+ * fade (decorative only: sprigs, eyebrows) | media (wrapper visible, img scale settle).
+ * Index: style --em-o (× --stagger-step). */
+html.em-motion [data-em-open] { animation: em-r-settle var(--dur-slower) var(--ease-spring) calc(var(--em-o, 0) * var(--stagger-step)) both; }
+html.em-motion [data-em-open=fade] { animation: em-r-fade var(--dur-slow) var(--ease-out) calc(var(--em-o, 0) * var(--stagger-step)) both; }
+html.em-motion [data-em-open=media] { animation: none; }
+html.em-motion [data-em-open=media] img { animation: em-r-zoom var(--dur-slower) var(--ease-spring) calc(var(--em-o, 0) * var(--stagger-step)) both; }
+
+/* Header: once per session (class set by the head script) */
+html.em-motion.em-hdr .emma-nav__inner { animation: em-drop-in var(--dur-mid) var(--ease-standard) both; }
+
+/* ---------- Parallax (§3.1): CSS only ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.em-motion [data-em-parallax] { view-timeline-name: --em-px; }
+    html.em-motion [data-em-parallax=deep] { --em-px: .07; }
+    html.em-motion [data-em-parallax] :is(img, picture, .em-parallax-layer):not(:is(picture, .em-parallax-layer) *) { scale: calc(1 + var(--em-px) * 2); animation: em-px linear both; animation-timeline: --em-px; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+    html.em-motion [data-em-parallax=deep] { --em-px: .035; }
+  }
+}
+.em-parallax-layer { position: absolute; inset: 0; }
+
+/* ---------- Anchor glide + landing offset (§4.18) ---------- */
+html { scroll-padding-top: var(--em-header-h, 0px); }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* ---------- Page transitions (§4.15) ----------
+ * Client navigations: React <ViewTransition> in template.tsx names the page wrapper; old page clears
+ * first, new page rises 90 ms later. Root (header + footer) holds, then crossfades. Full-document
+ * navigations: the cross-document rule below. Off under reduced motion and the kill switch. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+@keyframes em-vt-out { to { opacity: 0; translate: 0 -6px; } }
+@keyframes em-vt-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes em-vt-hold-out { to { opacity: 0; } }
+::view-transition-old(.em-page-out) { animation: em-vt-out var(--dur-fast) var(--ease-in) both; }
+::view-transition-new(.em-page-in) { animation: em-vt-in var(--dur-page-in) var(--ease-out) var(--dur-instant) both; }
+::view-transition-group(.em-page-out), ::view-transition-group(.em-page-in) { animation: none; }
+::view-transition-old(root) { animation: em-vt-hold-out var(--dur-page) var(--ease-standard) var(--dur-fast) both; }
+::view-transition-new(root) { animation: em-r-fade var(--dur-page) var(--ease-standard) both; }
+html:not(.em-motion)::view-transition-group(*),
+html:not(.em-motion)::view-transition-old(*),
+html:not(.em-motion)::view-transition-new(*) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* =====================================================================
+ * Component motion (§4.3–§4.14), mapped onto the emma-* design classes.
+ * Paint-only colour/border/background on hover; transform/opacity otherwise.
+ * ===================================================================== */
+
+/* Buttons and links (§4.10): colours 220, press .985 at 90, arrow nudge 3px, link-draw 300.
+   Focus rings are never transitioned (outline is not in any transition list). */
+.emma-btn { transition: background-color var(--dur-hover) var(--ease-standard), color var(--dur-hover) var(--ease-standard), border-color var(--dur-hover) var(--ease-standard), scale var(--dur-press) var(--ease-standard); }
+.emma-btn:active:not(:disabled, [aria-disabled=true]) { scale: .985; }
+.emma-link > span { transition: background-size var(--dur-mid) var(--ease-in-out); /* paint-only underline draw (E5) */ }
+.emma-link svg { transition: translate var(--dur-hover) var(--ease-out); }
+.emma-link:is(:hover, :focus-visible) svg { translate: var(--nudge-x) 0; }
+.emma-nav__link { transition: background-size var(--dur-mid) var(--ease-in-out), color var(--dur-hover) var(--ease-standard); }
+.emma-nav__link svg { transition: rotate var(--dur-base) var(--ease-standard); }
+.emma-nav__menu a { transition: background-color var(--dur-hover) var(--ease-standard), color var(--dur-hover) var(--ease-standard); }
+.emma-nav__menu a::before { transition: opacity var(--dur-hover) var(--ease-standard); }
+.emma-filter { transition: background-color var(--dur-hover) var(--ease-standard), border-color var(--dur-hover) var(--ease-standard), color var(--dur-hover) var(--ease-standard), scale var(--dur-press) var(--ease-standard); }
+.emma-filter:active { scale: .985; }
+.emma-programs__title { transition: color var(--dur-hover) var(--ease-standard); }
+.emma-faq__icon { transition: background-color var(--dur-hover) var(--ease-standard), border-color var(--dur-hover) var(--ease-standard); }
+.emma-faq__icon::before, .emma-faq__icon::after { transition: transform var(--dur-base) var(--ease-standard); }
+.emma-person__name { transition: color var(--dur-hover) var(--ease-standard); }
+
+/* Header dropdowns and mobile sheet (§4.13): open op + ty −8→0 300 eo, rows stagger 30 ms from 80 ms,
+   close 200 ease-in then hidden (display transitions discretely). Focus is never held back. */
+.emma-nav__menu, .emma-nav__sheet {
+  transition: opacity calc(var(--dur-mid) * 2 / 3) var(--ease-in), translate calc(var(--dur-mid) * 2 / 3) var(--ease-in), display calc(var(--dur-mid) * 2 / 3) allow-discrete;
+}
+.emma-nav__item:not(.is-open) > .emma-nav__menu, .emma-nav__sheet:not(.is-open) { opacity: 0; translate: 0 -8px; }
+.emma-nav__item.is-open > .emma-nav__menu, .emma-nav__sheet.is-open { transition-duration: var(--dur-mid); transition-timing-function: var(--ease-out); }
+@starting-style {
+  .emma-nav__item.is-open > .emma-nav__menu, .emma-nav__sheet.is-open { opacity: 0; translate: 0 -8px; }
+}
+.emma-nav__item.is-open > .emma-nav__menu > li, .emma-nav__sheet.is-open > ul > li {
+  animation: em-r-fade var(--dur-mid) var(--ease-out) both, em-r-settle var(--dur-mid) var(--ease-out) both;
+  animation-delay: calc(var(--em-row-start) + var(--em-n, 0) * var(--em-row-step));
+}
+:is(.emma-nav__menu, .emma-nav__sheet > ul) > li:nth-child(2) { --em-n: 1; }
+:is(.emma-nav__menu, .emma-nav__sheet > ul) > li:nth-child(3) { --em-n: 2; }
+:is(.emma-nav__menu, .emma-nav__sheet > ul) > li:nth-child(4) { --em-n: 3; }
+:is(.emma-nav__menu, .emma-nav__sheet > ul) > li:nth-child(5) { --em-n: 4; }
+:is(.emma-nav__menu, .emma-nav__sheet > ul) > li:nth-child(n + 6) { --em-n: 5; }
+@media (prefers-reduced-motion: reduce) {
+  /* opacity only */
+  .emma-nav__menu, .emma-nav__sheet, .emma-nav__item.is-open > .emma-nav__menu, .emma-nav__sheet.is-open { translate: none; transition-duration: var(--dur-fast); }
+  @starting-style { .emma-nav__item.is-open > .emma-nav__menu, .emma-nav__sheet.is-open { translate: none; } }
+  .emma-nav__item.is-open > .emma-nav__menu > li, .emma-nav__sheet.is-open > ul > li { animation: none; }
+  .emma-btn:active, .emma-filter:active { scale: none; }
+}
+
+/* Hover zoom (§4.5): only where the card is a link to its page, fine pointers only. */
+.emma-feature__media img { transition: transform var(--dur-slow) var(--ease-out); /* out ≈ 600 */ }
+@media (hover: hover) {
+  .emma-feature:has(a:hover) .emma-feature__media img { transform: scale(var(--hover-zoom)); transition-duration: var(--dur-slower); }
+}
+.emma-feature:has(a:focus-visible) .emma-feature__media img { transform: scale(var(--hover-zoom)); transition-duration: var(--dur-slower); }
+.emma-feature__media { overflow: hidden; }
+
+/* Accordions (§4.9): FAQ and team bios. Height via ::details-content where supported (E2),
+   answer op + ty 6px on every browser, marker rotate 220. Initially-open items do not play. */
+@keyframes em-answer-in { from { opacity: 0; translate: 0 6px; } }
+html.em-motion :is(.emma-faq, .emma-person)[open]:not([data-em-initial]) > :is(.emma-faq__a, .emma-person__bio) { animation: em-answer-in var(--dur-base) var(--ease-out) both; }
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  :is(.emma-faq, .emma-person) { interpolate-size: allow-keywords; }
+  :is(.emma-faq, .emma-person)::details-content {
+    display: flow-root; height: 0; overflow: clip;
+    transition: height var(--dur-mid) var(--ease-out), content-visibility var(--dur-mid) allow-discrete; /* motion-ok: E2 */
+  }
+  :is(.emma-faq, .emma-person)[open]::details-content { height: auto; }
+}
+
+/* Events filter (§4.7): while the list is fetching, the old list dims to .5. */
+[data-em-list] { transition: opacity var(--dur-fast) var(--ease-standard); }
+body:has(.emma-filters[aria-busy=true]) [data-em-list] { opacity: .5; }
+
+/* Busy button (§4.16): spinner only after --loading-delay (set by JS), held >= --loading-min. */
+.em-spinner { display: inline-block; width: 16px; height: 16px; flex: none; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: em-spin var(--dur-slower) linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .em-spinner { animation: none; border-right-color: currentColor; opacity: .6; }
+}
+
+/* What We Do: the opened program's line of text enters like an accordion answer. */
+html.em-motion .emma-programs__panel:not([hidden]) { animation: em-answer-in var(--dur-base) var(--ease-out) both; }

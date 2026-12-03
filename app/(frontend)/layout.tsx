@@ -5,8 +5,10 @@ import { SpeedInsights } from '@vercel/speed-insights/next'
 
 import Footer from '@/components/Footer'
 import Header, { type NavItem } from '@/components/Header'
+import { MOTION_HEAD } from '@/lib/motion-head'
 import { getPrograms, getSiteContent } from '@/lib/payload'
 import './globals.css'
+import './motion.css'
 
 const gilda = Gilda_Display({ weight: '400', subsets: ['latin'], variable: '--font-display', display: 'swap' })
 const alike = Alike({ weight: '400', subsets: ['latin'], variable: '--font-heading', display: 'swap' })
@@ -49,7 +51,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       className={`${gilda.variable} ${alike.variable} ${sourceSans.variable} ${mulish.variable}`}
+      data-scroll-behavior="smooth"
+      // The motion head script adds em-motion / em-motion-rm / em-hdr classes before first paint.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_HEAD }} />
+      </head>
       <body>
         <a
           href="#main"

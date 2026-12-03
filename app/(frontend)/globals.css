@@ -57,9 +57,6 @@
 }
 
 @layer base {
-  html { scroll-behavior: smooth; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
   body {
     font-family: var(--font-body), system-ui, sans-serif;
     color: var(--text);
@@ -102,8 +99,7 @@
   /* ---------- Button: pill, uppercase, dark fill ---------- */
   .emma-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 28px;
     font-family: var(--font-subheading), sans-serif; font-size: 14px; line-height: 1.2; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-    border-radius: 9999px; border: 1.5px solid transparent; text-decoration: none; cursor: pointer; white-space: nowrap;
-    transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+    border-radius: 9999px; border: 1.5px solid transparent; text-decoration: none; cursor: pointer; white-space: nowrap; }
   .emma-btn svg { width: 16px; height: 16px; flex: none; }
   .emma-btn--primary { background: var(--dark); color: var(--white); }
   .emma-btn--primary:hover { background: var(--dark-deep); color: var(--white); }
@@ -123,10 +119,9 @@
   /* Text link with arrow */
   .emma-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-family: var(--font-subheading), sans-serif; font-size: 14px; font-weight: 600;
     letter-spacing: .12em; text-transform: uppercase; color: var(--dark); text-decoration: none; }
-  .emma-link > span { background: linear-gradient(var(--primary), var(--primary)) left bottom / 100% 1.5px no-repeat; padding-bottom: 3px; transition: background-size .25s ease; }
+  .emma-link > span { background: linear-gradient(var(--primary), var(--primary)) left bottom / 100% 1.5px no-repeat; padding-bottom: 3px; }
   .emma-link:hover > span { background-size: 0 1.5px; }
-  .emma-link svg { width: 16px; height: 16px; flex: none; transition: transform .2s ease; }
-  .emma-link:hover svg { transform: translateX(3px); }
+  .emma-link svg { width: 16px; height: 16px; flex: none; }
   .emma-link--light, .emma-link--light:hover { color: var(--white); }
 
   /* ---------- ArchFrame: the one bold device (hero, Support band, program frame, outlines) ---------- */
@@ -136,7 +131,7 @@
   .emma-arch__win { position: absolute; inset: 0; overflow: hidden; background: var(--placeholder);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cpath d='M0 1000V58C0 44 7 37 17 29L41 10C45.5 6.5 48.5 3.5 50 0C51.5 3.5 54.5 6.5 59 10L83 29C93 37 100 44 100 58V1000Z'/%3E%3C/svg%3E") top / 100% auto no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000'%3E%3Cpath d='M0 1000V58C0 44 7 37 17 29L41 10C45.5 6.5 48.5 3.5 50 0C51.5 3.5 54.5 6.5 59 10L83 29C93 37 100 44 100 58V1000Z'/%3E%3C/svg%3E") top / 100% auto no-repeat; }
-  .emma-arch__win img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+  .emma-arch__win img { display: block; width: 100%; height: 100%; object-fit: cover; }
   .emma-arch--outline::before { content: ""; position: absolute; top: -14px; left: -14px; right: -14px; bottom: 0; z-index: -1; pointer-events: none;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 102 1001'%3E%3Cpath d='M0 1000V58C0 44 7 37 17 29L41 10C45.5 6.5 48.5 3.5 50 0C51.5 3.5 54.5 6.5 59 10L83 29C93 37 100 44 100 58V1000' fill='none' stroke='%23E09380' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") top / 100% auto no-repeat; }
   .emma-arch--outline-green::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 102 1001'%3E%3Cpath d='M0 1000V58C0 44 7 37 17 29L41 10C45.5 6.5 48.5 3.5 50 0C51.5 3.5 54.5 6.5 59 10L83 29C93 37 100 44 100 58V1000' fill='none' stroke='%237F9272' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E"); }
@@ -144,14 +139,16 @@
   .emma-arch__ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 18%;
     background: var(--placeholder); color: var(--text); font-family: var(--font-subheading), sans-serif; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; }
   .emma-arch__ph svg { width: 22px; height: 22px; }
-  .emma-arch--reveal .emma-arch__win { animation: emma-arch-open 1.4s cubic-bezier(.2, .7, .2, 1) both; }
-  .emma-arch--reveal .emma-arch__win img { animation: emma-arch-settle 1.8s cubic-bezier(.2, .7, .2, 1) both; }
 
   /* Arch divider: a hairline with one small arch outline at its centre */
   .emma-divider { height: 40px; border: 0; margin: 0 auto; max-width: 360px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 42'%3E%3Cpath d='M0 40V13.9C0 10.6 1.7 8.9 4.1 7L9.8 2.4C10.9 1.6 11.6 .8 12 0C12.4 .8 13.1 1.6 14.2 2.4L19.9 7C22.3 8.9 24 10.6 24 13.9V40' fill='none' stroke='%23E09380' stroke-width='1.5'/%3E%3C/svg%3E") center / 24px 40px no-repeat,
       linear-gradient(var(--primary), var(--primary)) left 0 bottom 0 / calc(50% - 22px) 1.5px no-repeat,
       linear-gradient(var(--primary), var(--primary)) right 0 bottom 0 / calc(50% - 22px) 1.5px no-repeat; }
+
+  /* A hairline as an element (not a border) so it can draw (motion `rule`). */
+  .emma-hairline { display: block; height: 1px; margin: 0; border: 0; background: var(--rule); }
+  .emma-hairline--primary { background: var(--primary); }
 
   .emma-sprig { display: block; height: auto; pointer-events: none; user-select: none; }
 
@@ -165,16 +162,16 @@
   .emma-nav__item { position: relative; }
   .emma-nav__link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer;
     font-family: var(--font-subheading), sans-serif; font-size: 16px; font-weight: 500; color: var(--text); text-decoration: none;
-    background-image: linear-gradient(var(--primary), var(--primary)); background-size: 0 1.5px; background-position: left calc(100% - 8px); background-repeat: no-repeat; transition: background-size .25s ease, color .2s; }
+    background-image: linear-gradient(var(--primary), var(--primary)); background-size: 0 1.5px; background-position: left calc(100% - 8px); background-repeat: no-repeat; }
   .emma-nav__link:hover, .emma-nav__link[aria-current="page"], .emma-nav__link.is-current, .emma-nav__item.is-open > .emma-nav__link { color: var(--dark); background-size: 100% 1.5px; }
-  .emma-nav__link svg { width: 14px; height: 14px; transition: transform .2s; }
-  .emma-nav__item.is-open > .emma-nav__link svg { transform: rotate(180deg); }
+  .emma-nav__link svg { width: 14px; height: 14px; }
+  .emma-nav__item.is-open > .emma-nav__link svg { rotate: 180deg; }
   .emma-nav__menu { display: none; position: absolute; top: calc(100% + 10px); left: -16px; min-width: 232px; list-style: none; margin: 0; padding: 10px;
     background: var(--white); border: 1px solid var(--rule); border-radius: 8px; box-shadow: var(--shadow-dropdown); }
   .emma-nav__item.is-open > .emma-nav__menu { display: block; }
   .emma-nav__menu a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border-radius: 6px;
     font-family: var(--font-subheading), sans-serif; font-size: 16px; font-weight: 500; color: var(--text); text-decoration: none; }
-  .emma-nav__menu a::before { content: ""; width: 10px; height: 16px; flex: none; opacity: .35; transition: opacity .2s;
+  .emma-nav__menu a::before { content: ""; width: 10px; height: 16px; flex: none; opacity: .35;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 42'%3E%3Cpath d='M0 40V13.9C0 10.6 1.7 8.9 4.1 7L9.8 2.4C10.9 1.6 11.6 .8 12 0C12.4 .8 13.1 1.6 14.2 2.4L19.9 7C22.3 8.9 24 10.6 24 13.9V40Z' fill='%23E09380'/%3E%3C/svg%3E") center / contain no-repeat; }
   .emma-nav__menu a:hover, .emma-nav__menu a[aria-current="page"] { background: var(--blush-soft); color: var(--dark); }
   .emma-nav__menu a:hover::before, .emma-nav__menu a[aria-current="page"]::before { opacity: 1; }
@@ -228,16 +225,16 @@
   /* What We Do (E4): program list + photo collage */
   .emma-programs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 96px); align-items: center; }
   .emma-programs__statement { font-family: var(--font-display), Georgia, serif; font-weight: 400; font-size: clamp(32px, 3.3vw, 46px); line-height: 1.14; color: var(--dark); margin: 0 0 48px; }
-  .emma-programs__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--primary); }
+  .emma-programs__list { list-style: none; margin: 0; padding: 0; }
   .emma-programs__item { border-bottom: 1px solid var(--primary); }
   .emma-programs__toggle { display: block; width: 100%; min-height: 44px; padding: 26px 0; background: none; border: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; }
   .emma-programs__kick { display: block; margin-bottom: 8px; font-family: var(--font-subheading), sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--dark); }
-  .emma-programs__title { display: block; font-family: var(--font-heading), Georgia, serif; font-size: clamp(28px, 2.4vw, 34px); line-height: 1.2; color: var(--text); transition: color .2s; }
+  .emma-programs__title { display: block; font-family: var(--font-heading), Georgia, serif; font-size: clamp(28px, 2.4vw, 34px); line-height: 1.2; color: var(--text); }
   .emma-programs__toggle:hover .emma-programs__title, .emma-programs__toggle[aria-expanded="true"] .emma-programs__title { color: var(--dark); }
   .emma-programs__panel { padding: 0 0 26px; margin-top: -10px; }
   .emma-programs__panel p { margin: 0 0 6px; }
   .emma-collage { position: relative; height: clamp(440px, 52vw, 760px); }
-  .emma-collage__a, .emma-collage__b, .emma-collage__c { position: absolute; display: block; overflow: hidden; border-radius: 8px; animation: emma-fade .45s ease both; }
+  .emma-collage__a, .emma-collage__b, .emma-collage__c { position: absolute; display: block; overflow: hidden; border-radius: 8px; }
   .emma-collage__a img, .emma-collage__b img, .emma-collage__c img { object-fit: cover; }
   .emma-collage__a { left: 8%; top: 5%; width: 54%; height: 63%; }
   .emma-collage__b { right: 0; top: 43%; width: 34%; height: 40%; box-shadow: 0 0 0 10px var(--bg); }
@@ -252,7 +249,6 @@
   }
 
   /* Team (C): editorial person rows */
-  .emma-people { border-top: 1px solid var(--rule); }
   .emma-person { border-bottom: 1px solid var(--rule); }
   .emma-person__head { display: grid; grid-template-columns: 64px minmax(0, 1.3fr) minmax(0, 1fr) 140px; align-items: center; gap: 32px; min-height: 44px; padding: 22px 0; list-style: none; }
   summary.emma-person__head { cursor: pointer; }
@@ -346,8 +342,8 @@
   .emma-faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; padding: 22px 0; cursor: pointer;
     font-family: var(--font-heading), Georgia, serif; font-size: 21px; line-height: 1.35; color: var(--dark); }
   .emma-faq summary::-webkit-details-marker { display: none; }
-  .emma-faq__icon { position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule); transition: background-color .2s, border-color .2s; }
-  .emma-faq__icon::before, .emma-faq__icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--dark); transform: translate(-50%, -50%); transition: transform .25s ease; }
+  .emma-faq__icon { position: relative; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--rule); }
+  .emma-faq__icon::before, .emma-faq__icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; background: var(--dark); transform: translate(-50%, -50%); }
   .emma-faq__icon::after { transform: translate(-50%, -50%) rotate(90deg); }
   .emma-faq[open] .emma-faq__icon { background: var(--blush-soft); border-color: var(--highlight); }
   .emma-faq[open] .emma-faq__icon::after { transform: translate(-50%, -50%) rotate(0deg); }
@@ -390,10 +386,4 @@
   @media (max-width: 559px) { .emma-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .emma-footer__legal { flex-direction: column; } }
 }
 
-@keyframes emma-arch-open { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes emma-arch-settle { from { transform: scale(1.06); } to { transform: scale(1); } }
-@keyframes emma-fade { from { opacity: 0; } to { opacity: 1; } }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
+/* All motion (tokens, reveals, transitions, reduced motion) lives in ./motion.css. */
