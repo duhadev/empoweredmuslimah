@@ -342,9 +342,10 @@ async function seedPrograms(payload: Payload) {
       next.registrationLabel = registrationLabels[program.anchor]
       changed = true
     }
-    // The board's collage pairs each program photo with the hibiscus banner;
-    // the third slot stays a "Photo" placeholder until the client adds one.
-    if (isEmpty(next.collageImages) && bannerId) {
+    // As on the board: Retreats and Adventures pair their photo with the
+    // hibiscus banner; Seminars and every remaining slot show a "Photo"
+    // placeholder until the client adds one.
+    if (isEmpty(next.collageImages) && bannerId && program.anchor !== 'seminars') {
       next.collageImages = [bannerId]
       changed = true
     }

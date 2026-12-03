@@ -1,4 +1,5 @@
 import { withPayload } from '@payloadcms/next/withPayload'
+import { withBotId } from 'botid/next/config'
 import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -26,4 +27,6 @@ const nextConfig: NextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+// withBotId adds the BotID challenge rewrites. On Vercel they are also routed
+// automatically, so it is belt and braces there and required anywhere else.
+export default withBotId(withPayload(nextConfig, { devBundleServerPackages: false }))
