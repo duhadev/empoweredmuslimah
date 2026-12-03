@@ -282,6 +282,9 @@
   .emma-feature__media .emma-collage__ph { position: absolute; inset: 0; }
   .emma-feature__body { position: relative; overflow: hidden; padding: clamp(32px, 4.5vw, 56px) clamp(24px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: center; }
   .emma-feature__body > * { position: relative; }
+  /* Keep copy clear of the sprig in the top-right corner: it never sits behind text. */
+  .emma-feature__body > :not(.emma-feature__sprig) { max-width: calc(100% - 110px); }
+  .emma-feature__body > div:last-child { max-width: none; }
   .emma-feature__sprig { position: absolute !important; width: 190px; right: -28px; top: 20px; pointer-events: none; }
   .emma-feature__title { font-family: var(--font-display), Georgia, serif; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.1; color: var(--white); margin: 0 0 8px; max-width: 360px; font-weight: 400; }
   .emma-feature__title a { color: inherit; text-decoration: none; }
@@ -291,7 +294,9 @@
   @media (max-width: 899px) {
     .emma-feature { grid-template-columns: 1fr; }
     .emma-feature__media { min-height: 220px; }
-    .emma-feature__sprig { width: 130px; right: -24px; top: 12px; }
+    .emma-feature__sprig { width: 110px; right: -24px; top: 12px; }
+    .emma-feature__body > :not(.emma-feature__sprig) { max-width: calc(100% - 70px); }
+    .emma-feature__body > div:last-child { max-width: none; }
   }
 
   .emma-event-row { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 32px; align-items: center; padding: 24px 32px; background: var(--white); border: 1px solid var(--rule); border-radius: 8px; }

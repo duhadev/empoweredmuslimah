@@ -78,13 +78,15 @@ export default async function AboutPage() {
           <div className="mx-auto w-full max-w-[320px] flex-[0_1_320px] px-[14px] pt-[14px] max-[599px]:max-w-[240px]">
             <div className="emma-arch emma-arch--outline">
               <div className="emma-arch__win" style={{ background: 'var(--highlight)' }}>
-                <Image
-                  src="/brand/emma-logo-stacked.svg"
-                  alt="The EMMA Foundation logo: three arches with a flowering spray"
-                  fill
-                  sizes="320px"
-                  style={{ objectFit: 'contain', objectPosition: '50% 70%', transform: 'scale(1.08)' }}
-                />
+                <div className="absolute inset-x-[8%] top-[18%] bottom-[6%]">
+                  <Image
+                    src="/brand/emma-mark.svg"
+                    alt="The EMMA Foundation logo: three arches with a flowering spray"
+                    fill
+                    sizes="240px"
+                    style={{ objectFit: 'contain', objectPosition: '50% 100%' }}
+                  />
+                </div>
               </div>
             </div>
           </div>
