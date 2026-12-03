@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 
 import { ArrowIcon } from '@/components/Icons'
+import { emOpen } from '@/lib/motion-head'
 import { asMedia, getAbout, getTeam } from '@/lib/payload'
 import type { TeamMember } from '@/payload-types'
 
@@ -38,7 +39,7 @@ function Person({ member, open }: { member: TeamMember; open?: boolean }) {
     )
   }
   return (
-    <details className="emma-person" open={open}>
+    <details className="emma-person" open={open} data-em-initial={open ? '' : undefined}>
       <summary className="emma-person__head">
         {head}
         <span className="emma-person__more">
@@ -69,15 +70,21 @@ export default async function AboutPage() {
       <section className="emma-band--blush emma-section" aria-labelledby="about-title">
         <div className="emma-container flex flex-wrap items-center gap-x-24 gap-y-12">
           <div className="min-w-0 max-w-[680px] flex-[999_1_520px]">
-            {about.eyebrow && <p className="emma-eyebrow">{about.eyebrow}</p>}
-            <h1 className="emma-display-l mb-7" id="about-title">
+            {about.eyebrow && (
+              <p className="emma-eyebrow" {...emOpen(0, 'fade')}>
+                {about.eyebrow}
+              </p>
+            )}
+            <h1 className="emma-display-l mb-7" id="about-title" {...emOpen(1)}>
               {about.heading}
             </h1>
-            <p className="emma-lead m-0">{about.intro}</p>
+            <p className="emma-lead m-0" {...emOpen(2)}>
+              {about.intro}
+            </p>
           </div>
           <div className="mx-auto w-full max-w-[320px] flex-[0_1_320px] px-[14px] pt-[14px] max-[599px]:max-w-[240px]">
             <div className="emma-arch emma-arch--outline">
-              <div className="emma-arch__win" style={{ background: 'var(--highlight)' }}>
+              <div className="emma-arch__win" data-em-open="media" style={{ background: 'var(--highlight)', ['--em-o' as string]: 1 }}>
                 <div className="absolute inset-x-[8%] top-[18%] bottom-[6%]">
                   <Image
                     src="/brand/emma-mark.svg"
@@ -104,17 +111,19 @@ export default async function AboutPage() {
           >
             <div className="emma-container">
               <div className="mb-9 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-                <h2 className="emma-h2" id={`${group.key}-title`}>
+                <h2 className="emma-h2" id={`${group.key}-title`} data-em-reveal="fade-up">
                   {group.title}
                 </h2>
                 {group.key === 'volunteers' && (
-                  <Link className="emma-link" href="/volunteer">
+                  <Link className="emma-link" href="/volunteer" data-em-reveal="fade">
                     <span>Volunteer With EMMA</span>
                     <ArrowIcon />
                   </Link>
                 )}
               </div>
-              <div className="emma-people">
+              {/* The list's top hairline draws; rows follow as a fade stagger (motion spec §4.18 E). */}
+              <hr className="emma-hairline" data-em-reveal="rule" data-em-reveal-delay="150" />
+              <div className="emma-people" data-em-stagger="fade">
                 {members.map((member, i) => (
                   <Person key={member.id} member={member} open={group.key === 'board' && i === 0} />
                 ))}

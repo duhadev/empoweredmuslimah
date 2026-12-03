@@ -24,13 +24,13 @@ export function StayConnectedBand({
     return (
       <section className="emma-band--blush emma-section" aria-labelledby="connect-title">
         <div className="emma-container flex flex-wrap items-center justify-between gap-x-16 gap-y-8">
-          <div className="min-w-0 max-w-[720px] flex-[999_1_520px]">
+          <div className="min-w-0 max-w-[720px] flex-[999_1_520px]" data-em-reveal="fade-up">
             <p className="emma-eyebrow emma-eyebrow--green" id="connect-title">
               Stay Connected
             </p>
             <p className="emma-statement">{statement}</p>
           </div>
-          <Link className="emma-btn emma-btn--green emma-btn--lg" href="/stay-connected">
+          <Link className="emma-btn emma-btn--green emma-btn--lg" href="/stay-connected" data-em-reveal="fade-up">
             Join Our WhatsApp Group
           </Link>
         </div>
@@ -41,11 +41,13 @@ export function StayConnectedBand({
     <section className="emma-band--blush emma-section" aria-labelledby="connect-title">
       <div className="emma-container flex flex-wrap items-center justify-between gap-x-16 gap-y-10 max-[599px]:text-center">
         <div className="min-w-0 max-w-[720px] flex-[999_1_520px]">
-          <p className="emma-eyebrow emma-eyebrow--green" id="connect-title">
-            Stay Connected
-          </p>
-          <p className="emma-statement mb-8">{statement}</p>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 max-[599px]:justify-center">
+          <div data-em-reveal="fade-up">
+            <p className="emma-eyebrow emma-eyebrow--green" id="connect-title">
+              Stay Connected
+            </p>
+            <p className="emma-statement mb-8">{statement}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 max-[599px]:justify-center" data-em-reveal="fade-up">
             <Link className="emma-btn emma-btn--green emma-btn--lg max-[599px]:w-full" href="/stay-connected">
               Join Our WhatsApp Group
             </Link>
@@ -62,6 +64,7 @@ export function StayConnectedBand({
           src="/brand/emma-mark.svg"
           alt=""
           className="mx-auto h-auto w-[220px] flex-none max-[599px]:order-first max-[599px]:w-[120px]"
+          data-em-reveal="fade"
         />
       </div>
     </section>
@@ -79,7 +82,8 @@ export function SupportBand({ lead, image }: { lead?: string | null; image: Medi
       <div className="emma-container flex flex-wrap items-center gap-x-24 gap-y-14">
         <div className="relative mx-auto flex-[0_1_300px] px-[14px] pt-[14px] max-[599px]:w-[200px] max-[599px]:flex-none">
           <div className="emma-arch emma-arch--tall emma-arch--outline emma-arch--outline-light">
-            <div className="emma-arch__win">
+            {/* Arch window wipes up from the bottom (`clip`, ≤ 2 per viewport); its photo settles. */}
+            <div className="emma-arch__win" data-em-reveal="clip" data-em-media>
               {image?.url && (
                 <Image src={image.url} alt="" fill sizes="300px" style={{ objectPosition: '30% 50%' }} />
               )}
@@ -90,9 +94,12 @@ export function SupportBand({ lead, image }: { lead?: string | null; image: Medi
             className="emma-sprig absolute -bottom-6 -left-14 w-[140px] max-[599px]:-left-10 max-[599px]:w-24"
             src="/brand/emma-sprig-on-dark.svg"
             alt=""
+            data-em-reveal="fade"
+            data-em-reveal-delay="300"
           />
         </div>
-        <div className="min-w-0 max-w-[680px] flex-[999_1_460px]">
+        {/* Copy is one group, 150 ms after the arch. */}
+        <div className="min-w-0 max-w-[680px] flex-[999_1_460px]" data-em-reveal="fade-up" data-em-reveal-delay="150">
           <p className="emma-eyebrow emma-eyebrow--light">Support EMMA</p>
           <h2 className="emma-display-m mb-6" id="give-title">
             {headline || 'Your gift funds retreats, seminars and adventures for Muslim women.'}
@@ -127,10 +134,10 @@ export function MoreWays({
       aria-labelledby="more-title"
     >
       <div className="emma-container max-w-[1040px]">
-        <h2 className="emma-h2 mb-12 text-center" id="more-title">
+        <h2 className="emma-h2 mb-12 text-center" id="more-title" data-em-reveal="fade-up">
           More Ways to Support
         </h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-8">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,360px),1fr))] gap-8" data-em-stagger="fade-up">
           {cards.map((card) => (
             <div key={card.href} className="emma-card" style={tone === 'bg' ? { background: 'var(--bg)' } : undefined}>
               <h3>{card.title}</h3>

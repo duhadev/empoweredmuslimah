@@ -17,6 +17,7 @@ export function Photo({
   priority,
   icon = true,
   style,
+  attrs,
 }: {
   media: Media | null
   sizes: string
@@ -27,16 +28,18 @@ export function Photo({
   priority?: boolean
   icon?: boolean
   style?: React.CSSProperties
+  /** Extra attributes for the wrapper, e.g. motion hooks (`data-em-media`). */
+  attrs?: Record<`data-${string}`, string>
 }) {
   if (media?.url) {
     return (
-      <div className={className} style={style}>
+      <div className={className} style={style} {...attrs}>
         <Image src={media.url} alt={media.alt} fill sizes={sizes} priority={priority} />
       </div>
     )
   }
   return (
-    <div className={`${className} ${phClassName}`} style={style} role="img" aria-label={label}>
+    <div className={`${className} ${phClassName}`} style={style} role="img" aria-label={label} {...attrs}>
       {icon && <PhotoIcon />}
       <span aria-hidden="true">Photo</span>
     </div>

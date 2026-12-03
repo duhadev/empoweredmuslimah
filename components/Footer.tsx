@@ -38,7 +38,8 @@ export default function Footer({
   ]
 
   return (
-    <footer className="emma-footer emma-on-dark">
+    // motion: off — site chrome; the end of the page stays settled (motion spec §4.14).
+    <footer className="emma-footer emma-on-dark" data-em-motion="off">
       <div className="emma-footer__inner">
         <div className="emma-footer__grid">
           <div className="emma-footer__brand">

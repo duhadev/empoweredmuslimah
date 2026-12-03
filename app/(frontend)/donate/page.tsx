@@ -3,6 +3,7 @@ import Image from 'next/image'
 
 import { MoreWays } from '@/components/Bands'
 import { ExternalIcon } from '@/components/Icons'
+import { emOpen } from '@/lib/motion-head'
 import { asMedia, getSiteContent, splitLead } from '@/lib/payload'
 
 export const metadata: Metadata = { title: 'Donate' }
@@ -20,14 +21,23 @@ export default async function DonatePage() {
       >
         <div className="emma-container flex flex-wrap items-center gap-x-28 gap-y-16 max-[1100px]:gap-x-16">
           <div className="min-w-0 max-w-[660px] flex-[999_1_520px]">
-            <p className="emma-eyebrow emma-eyebrow--light">Support EMMA</p>
-            <h1 className="emma-display-l mb-7" id="donate-title">
+            <p className="emma-eyebrow emma-eyebrow--light" {...emOpen(0, 'fade')}>
+              Support EMMA
+            </p>
+            <h1 className="emma-display-l mb-7" id="donate-title" {...emOpen(1)}>
               Donate
             </h1>
-            <p className="mb-5 font-heading text-[clamp(24px,2.4vw,30px)] leading-[1.4]">{headline}</p>
-            {rest && <p className="mb-10 text-lg">{rest}</p>}
+            <p className="mb-5 font-heading text-[clamp(24px,2.4vw,30px)] leading-[1.4]" {...emOpen(2)}>
+              {headline}
+            </p>
+            {rest && (
+              <p className="mb-10 text-lg" {...emOpen(3)}>
+                {rest}
+              </p>
+            )}
             {support.donateUrl ? (
               <a
+                {...emOpen(4)}
                 className="emma-btn emma-btn--light emma-btn--lg max-[599px]:w-full"
                 href={support.donateUrl}
                 target="_blank"
@@ -37,14 +47,15 @@ export default async function DonatePage() {
                 Donate <ExternalIcon />
               </a>
             ) : (
-              <span className="emma-btn emma-btn--light emma-btn--lg" aria-disabled="true">
+              <span className="emma-btn emma-btn--light emma-btn--lg" aria-disabled="true" {...emOpen(4)}>
                 Donation Page Opening Soon
               </span>
             )}
           </div>
           <div className="relative mx-auto w-full max-w-[400px] flex-[1_1_320px] px-[14px] pt-[14px] max-[599px]:max-w-[260px]">
-            <div className="emma-arch emma-arch--tall emma-arch--outline emma-arch--outline-light emma-arch--reveal">
-              <div className="emma-arch__win">
+            {/* First viewport and the likely LCP: the arch never clips in here, its photo only settles. */}
+            <div className="emma-arch emma-arch--tall emma-arch--outline emma-arch--outline-light">
+              <div className="emma-arch__win" {...emOpen(1, 'media')}>
                 {image?.url && (
                   <Image
                     src={image.url}
@@ -62,6 +73,7 @@ export default async function DonatePage() {
               className="emma-sprig absolute -bottom-[26px] -left-[60px] w-[150px] max-[599px]:-left-6 max-[599px]:w-24"
               src="/brand/emma-sprig-on-dark.svg"
               alt=""
+              {...emOpen(6, 'fade')}
             />
           </div>
         </div>
@@ -69,7 +81,7 @@ export default async function DonatePage() {
 
       <section className="emma-section" aria-labelledby="tax-title">
         <div className="emma-container grid max-w-[1040px] grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-start gap-x-16 gap-y-10">
-          <div>
+          <div data-em-reveal="fade-up">
             <p className="emma-eyebrow">Tax Information</p>
             <h2 className="emma-h2 mb-5" id="tax-title">
               A Registered 501(c)(3)
@@ -78,7 +90,10 @@ export default async function DonatePage() {
               EMMA Foundation is a registered 501(c)(3) nonprofit, and donations are tax-deductible.
             </p>
           </div>
-          <dl className="emma-details rounded-lg border border-rule bg-white px-7 py-2 max-[599px]:px-5 [&>div:first-child]:border-t-0 [&>div:last-child]:border-b-0">
+          <dl
+            data-em-reveal="fade-up"
+            data-em-reveal-delay="150"
+            className="emma-details rounded-lg border border-rule bg-white px-7 py-2 max-[599px]:px-5 [&>div:first-child]:border-t-0 [&>div:last-child]:border-b-0">
             <div>
               <dt>Name</dt>
               <dd>EMMA Foundation</dd>
