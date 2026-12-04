@@ -29,6 +29,18 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' | EMMA Foundation',
+      icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/emma-mark-round.svg' }],
+    },
+    // Brand theme: colours/type in app/(payload)/custom.scss, graphics below.
+    components: {
+      providers: ['/components/admin/BrandFonts'],
+      graphics: {
+        Logo: '/components/admin/Logo',
+        Icon: '/components/admin/Icon',
+      },
+      beforeLogin: ['/components/admin/LoginWelcome'],
+      beforeNavLinks: ['/components/admin/NavLogo'],
+      beforeDashboard: ['/components/admin/DashboardWelcome'],
     },
   },
   collections: [Users, Media, Subscribers, Events, TeamMembers],
