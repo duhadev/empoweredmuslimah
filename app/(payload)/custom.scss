@@ -1,0 +1,422 @@
+// EMMA Foundation theme for the Payload admin (/admin).
+//
+// Payload paints almost everything from the --theme-elevation-* scale (0 = page
+// ground, 800 = body text, 1000 = strongest ink) plus the success / warning /
+// error scales, so the brand lives mostly in those tokens. Component rules
+// below are kept few and only target Payload's documented class names.
+//
+// Scales were generated from Payload's own lightness curve, re-hued to the
+// brand (warm neutrals from #FDFAF9 / #4A3F3A / #6E4E41; success from the
+// contrast green #7F9272; error a muted rose; warning a muted ochre, never
+// orange). Contrast on the page ground (light / dark):
+//   text 800      9.9:1 / 14.3:1
+//   600 (muted)   5.5:1 /  8.5:1
+//   500 (hints)   4.6:1 /  7.3:1
+//   error text    5.0:1 /  5.0:1 (dark uses error-400)
+// Everything sits in `@layer payload`, which Payload orders after its own
+// `payload-default` layer, so no !important is needed.
+// Fonts come from components/admin/BrandFonts.tsx (next/font, self-hosted).
+
+@layer payload {
+  :root {
+    // ---- brand constants ----
+    --emma-primary: #E09380;
+    --emma-blush: #EABFB7;
+    --emma-dark: #6E4E41;
+    --emma-green: #7F9272;
+    --emma-ink: #2B1102;
+
+    // ---- type ----
+    --font-body: var(--emma-font-body, 'Mulish'), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    // --font-serif is left alone: Lexical's editor body uses it.
+    --emma-label: var(--emma-font-label, 'Source Sans 3'), var(--font-body);
+    --emma-display: var(--emma-font-display, 'Gilda Display'), Georgia, serif;
+
+    // ---- shape: a little softer than Payload's 3/4/8 px ----
+    --style-radius-s: 4px;
+    --style-radius-m: 6px;
+    --style-radius-l: 12px;
+
+    // ---- light elevation (warm neutrals) ----
+    --theme-elevation-0: #FDFAF9;
+    --theme-elevation-50: #F8F0EE;
+    --theme-elevation-100: #F1E7E4;
+    --theme-elevation-150: #E6DAD7;
+    --theme-elevation-200: #DACFCA;
+    --theme-elevation-250: #CFC3BE;
+    --theme-elevation-300: #C3B7B2;
+    --theme-elevation-350: #B3A7A1;
+    --theme-elevation-400: #A29690;
+    --theme-elevation-450: #91847F;
+    --theme-elevation-500: #7D706B;
+    --theme-elevation-550: #776A64;
+    --theme-elevation-600: #71645E;
+    --theme-elevation-650: #6B5D57;
+    --theme-elevation-700: #655751;
+    --theme-elevation-750: #584A44;
+    --theme-elevation-800: #4C3E38;
+    --theme-elevation-850: #3F322C;
+    --theme-elevation-900: #32251F;
+    --theme-elevation-950: #241813;
+    --theme-elevation-1000: #2B1102;
+
+    // ---- status scales (shared; Payload inverts them for dark) ----
+    --color-success-50: #F2F4F1;
+    --color-success-100: #E6ECE3;
+    --color-success-150: #D3DFCD;
+    --color-success-200: #C3D6B9;
+    --color-success-250: #B2CAA6;
+    --color-success-300: #A2BC94;
+    --color-success-350: #93B183;
+    --color-success-400: #85A374;
+    --color-success-450: #769367;
+    --color-success-500: #6C865E;
+    --color-success-550: #607854;
+    --color-success-600: #576D4C;
+    --color-success-650: #4D6043;
+    --color-success-700: #46573D;
+    --color-success-750: #3D4B35;
+    --color-success-800: #35412E;
+    --color-success-850: #2D3728;
+    --color-success-900: #242B20;
+    --color-success-950: #1D201B;
+    --color-error-50: #F9F1F1;
+    --color-error-100: #FAE6E5;
+    --color-error-150: #F3D1D0;
+    --color-error-200: #F8C3C2;
+    --color-error-250: #F6B4B3;
+    --color-error-300: #F49F9E;
+    --color-error-350: #F28A8B;
+    --color-error-400: #DA7274;
+    --color-error-450: #C35E61;
+    --color-error-500: #B14D51;
+    --color-error-550: #A54347;
+    --color-error-600: #9E3D42;
+    --color-error-650: #98393E;
+    --color-error-700: #883439;
+    --color-error-750: #742F32;
+    --color-error-800: #642C2D;
+    --color-error-850: #522728;
+    --color-error-900: #3D2222;
+    --color-error-950: #2A1B1A;
+    --color-warning-50: #F6F3EE;
+    --color-warning-100: #F2EADE;
+    --color-warning-150: #E8D8C0;
+    --color-warning-200: #E4CEAB;
+    --color-warning-250: #DDC194;
+    --color-warning-300: #D6B274;
+    --color-warning-350: #CCA45E;
+    --color-warning-400: #BE9650;
+    --color-warning-450: #AF8842;
+    --color-warning-500: #A17A33;
+    --color-warning-550: #916E2C;
+    --color-warning-600: #826228;
+    --color-warning-650: #755824;
+    --color-warning-700: #684F21;
+    --color-warning-750: #5B451D;
+    --color-warning-800: #4F3D1E;
+    --color-warning-850: #41331C;
+    --color-warning-900: #322919;
+    --color-warning-950: #231E17;
+
+    // ---- accents ----
+    --emma-accent: var(--emma-dark);          // filled buttons, active nav, toggles
+    --emma-accent-hover: #5A3E33;
+    --emma-on-accent: #FDFAF9;                // 8.9:1 on --emma-dark
+    --emma-link: var(--emma-dark);            // 7.2:1 on the ground
+    --emma-focus: var(--emma-dark);
+    --emma-login-ground: #EFCFC8;             // blush (between #EABFB7 and the page ground)
+    --accessibility-outline: 2px solid var(--emma-focus);
+    --theme-overlay: rgba(43, 17, 2, 0.45);
+  }
+
+  html[data-theme='dark'] {
+    // ---- dark elevation: deep warm brown ground, never pure black ----
+    --theme-elevation-0: #221611;
+    --theme-elevation-50: #31241F;
+    --theme-elevation-100: #3E302B;
+    --theme-elevation-150: #4B3D37;
+    --theme-elevation-200: #594A45;
+    --theme-elevation-250: #665751;
+    --theme-elevation-300: #74645E;
+    --theme-elevation-350: #7E716C;
+    --theme-elevation-400: #988B86;
+    --theme-elevation-450: #A59792;
+    --theme-elevation-500: #B3A4A0;
+    --theme-elevation-550: #B3A4A0;
+    --theme-elevation-600: #BFB1AC;
+    --theme-elevation-650: #CDBEB9;
+    --theme-elevation-700: #D9CBC5;
+    --theme-elevation-750: #E1D8D6;
+    --theme-elevation-800: #EEE6E3;
+    --theme-elevation-850: #F8EFEC;
+    --theme-elevation-900: #F8F0ED;
+    --theme-elevation-950: #FDF5F2;
+    --theme-elevation-1000: #FFF9F6;
+
+    --theme-error-500: var(--color-error-400);
+    --theme-overlay: rgba(10, 5, 3, 0.6);
+
+    --emma-accent: var(--emma-primary);       // filled buttons use ink text
+    --emma-accent-hover: #E9A898;
+    --emma-on-accent: var(--emma-ink);        // 7.3:1 on #E09380
+    --emma-link: #EFB2A4;
+    --emma-focus: var(--emma-primary);
+    --emma-login-ground: #1E130E;             // warm deep brown
+  }
+
+  // Logo pairs: one lockup per theme.
+  .emma-logo__dark { display: none; }
+  html[data-theme='dark'] {
+    .emma-logo__light { display: none; }
+    .emma-logo__dark { display: block; }
+  }
+
+  // ---------------------------------------------------------------- type
+  h1, h2,
+  .doc-header__title,
+  .collection-list__title,
+  .list-header h1 {
+    font-family: var(--emma-display);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  // Small headings (dashboard cards, field groups) read better in the label face.
+  h3,
+  .card__title,
+  .btn,
+  .pill,
+  .nav-group__toggle,
+  .nav__link,
+  .field-label,
+  label {
+    font-family: var(--emma-label);
+  }
+
+  a {
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 0.15em;
+  }
+
+  // ---------------------------------------------------------------- buttons
+  .btn--style-primary {
+    --color: var(--emma-on-accent);
+    --bg-color: var(--emma-accent);
+    --hover-bg: var(--emma-accent-hover);
+    --hover-color: var(--emma-on-accent);
+  }
+  .btn--style-primary.btn--disabled {
+    --bg-color: var(--theme-elevation-200);
+    --color: var(--theme-elevation-800);
+    --hover-bg: var(--bg-color);
+    --hover-color: var(--color);
+  }
+  .btn--style-secondary {
+    --btn-border: 1px solid var(--emma-accent);
+    --hover-color: var(--emma-accent);
+    --hover-btn-border: 1px solid var(--emma-accent-hover);
+  }
+
+  // Payload greys descriptions at elevation-400 (2.8:1); 600 passes AA.
+  .field-description,
+  .field-type .field-description {
+    color: var(--theme-elevation-600);
+  }
+
+  // ---------------------------------------------------------------- focus
+  :focus-visible {
+    outline-color: var(--emma-focus);
+  }
+
+  // ---------------------------------------------------------------- checkboxes / toggles / radios
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--emma-accent);
+  }
+  .checkbox-input--checked .checkbox-input__icon,
+  .checkbox-input__input:checked + .checkbox-input__icon {
+    background-color: var(--emma-accent);
+    border-color: var(--emma-accent);
+    svg path { stroke: var(--emma-on-accent); }
+  }
+  .radio-input--is-selected .radio-input__styled-radio {
+    border-color: var(--emma-accent);
+    &::before { background-color: var(--emma-accent); }
+  }
+
+  // ---------------------------------------------------------------- nav
+  .nav {
+    background: var(--theme-elevation-50);
+    border-color: var(--theme-elevation-150);
+  }
+  .nav-group__toggle,
+  .nav__label {
+    // Payload uses elevation-400 here (2.8:1); 600 passes AA.
+    color: var(--theme-elevation-600);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .nav__link {
+    color: var(--theme-text);
+    border-radius: var(--style-radius-m);
+  }
+  .nav__link-indicator {
+    background: var(--emma-primary);
+    width: 3px;
+  }
+  .nav__link:has(.nav__link-indicator) {
+    color: var(--emma-link);
+  }
+  .emma-nav-logo {
+    display: block;
+    margin: 0 0 calc(var(--base) * 1.2);
+    img { width: 168px; height: auto; }
+  }
+  .emma-icon {
+    display: block;
+    width: 28px;
+    height: 28px;
+  }
+
+  // ---------------------------------------------------------------- pills
+  .pill--style-light,
+  .pill--style-white {
+    border-color: var(--theme-elevation-150);
+  }
+
+  // ---------------------------------------------------------------- tables
+  .table thead th,
+  .table th {
+    font-family: var(--emma-label);
+    color: var(--theme-elevation-650);
+  }
+
+  // ---------------------------------------------------------------- dashboard
+  .emma-dashboard-welcome {
+    margin-bottom: calc(var(--base) * 1.5);
+    padding-bottom: calc(var(--base) * 1);
+    border-bottom: 1px solid var(--theme-elevation-150);
+  }
+  .emma-dashboard-welcome__eyebrow {
+    margin: 0 0 calc(var(--base) * 0.25);
+    font-family: var(--emma-label);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--emma-link);
+  }
+  .emma-dashboard-welcome__title {
+    margin: 0;
+    font-family: var(--emma-display);
+    font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.15;
+    color: var(--theme-elevation-1000);
+  }
+  .emma-dashboard-welcome__line {
+    margin: calc(var(--base) * 0.4) 0 0;
+    color: var(--theme-elevation-650);
+    max-width: 60ch;
+  }
+
+  // ---------------------------------------------------------------- auth screens
+  // Screens where Payload renders no Logo graphic: forgot (view class on the
+  // template), reset and create-first-user (view class inside the card).
+  $emma-logoless: '.template-minimal.forgot-password .template-minimal__wrap::before, .template-minimal__wrap:has(.reset-password__wrap, .create-first-user)::before';
+
+  // login, verify, forgot/reset password and create-first-user all use
+  // Payload's minimal template: full-page brand ground, a centred card.
+  html:has(.template-minimal),
+  html:has(.template-minimal) body,
+  .template-minimal {
+    background-color: var(--emma-login-ground);
+  }
+  .template-minimal__wrap {
+    background: var(--theme-elevation-0);
+    border: 1px solid color-mix(in srgb, var(--emma-primary) 35%, transparent);
+    border-radius: var(--style-radius-l);
+    box-shadow: 0 18px 50px -24px rgba(110, 78, 65, 0.35);
+    padding: calc(var(--base) * 2) calc(var(--base) * 1.6);
+  }
+  html[data-theme='dark'] .template-minimal__wrap {
+    // Card a step above the ground; inputs (elevation-0) read as wells.
+    background: var(--theme-elevation-50);
+    border-color: color-mix(in srgb, var(--emma-primary) 25%, transparent);
+    box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.7);
+  }
+  .login__brand {
+    margin-bottom: calc(var(--base) * 1.2);
+  }
+  .emma-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    img {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
+    }
+  }
+  // Quiet credit line under the logo (5.5:1 light, 7.2:1 dark on the card).
+  .emma-powered-by,
+  #{$emma-logoless} {
+    font-family: var(--emma-label);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: var(--theme-elevation-600);
+    text-align: center;
+  }
+  .emma-powered-by {
+    margin-top: calc(var(--base) * 0.5);
+    a {
+      color: inherit;
+      text-decoration: underline;
+      &:hover { color: var(--emma-link); }
+    }
+  }
+  // Payload renders no Logo on these three screens, so draw the lockup and the
+  // credit line (unlinked: generated content cannot hold a link).
+  #{$emma-logoless} {
+    content: 'Powered by Payload Content Management System';
+    display: block;
+    padding-top: 80px;
+    margin-bottom: calc(var(--base) * 1.4);
+    background: url('/brand/emma-logo-horizontal.svg') top center / auto 70px no-repeat;
+  }
+  html[data-theme='dark'] {
+    #{$emma-logoless} {
+      background-image: url('/brand/emma-logo-horizontal-reversed.svg');
+    }
+  }
+  .emma-login-welcome {
+    text-align: center;
+    margin-bottom: calc(var(--base) * 1.2);
+  }
+  .emma-login-welcome__greeting {
+    margin: 0;
+    font-family: var(--emma-display);
+    font-size: 26px;
+    line-height: 1.2;
+    color: var(--theme-elevation-1000);
+  }
+  .emma-login-welcome__line {
+    margin: calc(var(--base) * 0.25) 0 0;
+    color: var(--theme-elevation-650);
+  }
+
+  // ---------------------------------------------------------------- reduced motion
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
